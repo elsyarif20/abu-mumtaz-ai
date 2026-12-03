@@ -1,31 +1,5 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
-
-export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  try {
-    const { id } = await params;
-    const body = await req.json();
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    const { data: artifact, error } = await supabase.from("artifacts").update({ title: body.title, content: body.content }).eq("id", id).select().single();
-    if (error) throw error;
-    return NextResponse.json({ artifact });
-  } catch (error) {
-    return NextResponse.json({ error: error instanceof Error ? error.message : "Update failed" }, { status: 500 });
-  }
-}
-
-export async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
-  try {
-    const { id } = await params;
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    const { error } = await supabase.from("artifacts").delete().eq("id", id);
-    if (error) throw error;
-    return NextResponse.json({ success: true });
-  } catch (error) {
-    return NextResponse.json({ error: error instanceof Error ? error.message : "Delete failed" }, { status: 500 });
-  }
-}
+import { getSessionUser } from "@/lib/auth";
+import { query } from "@/lib/db";
+export async function PATCH(req:Request,{params}:{params:Promise<{id:string}>}){try{const user=await getSessionUser();if(!user)return NextResponse.json({error:"Unauthorized"},{status:401});const {id}=await params;const b=await req.json();const r=await query("update artifacts a set title=coalesce($1,a.title),content=coalesce($2,a.content) from projects p where a.project_id=p.id and a.id=$3 and p.user_id=$4 returning a.*",[b.title,b.content,id,user.id]);if(!r.rows[0])return NextResponse.json({error:"Artifact not found"},{status:404});return NextResponse.json({artifact:r.rows[0]});}catch(e){return NextResponse.json({error:e instanceof Error?e.message:"Update failed"},{status:500});}}
+export async function DELETE(_req:Request,{params}:{params:Promise<{id:string}>}){try{const user=await getSessionUser();if(!user)return NextResponse.json({error:"Unauthorized"},{status:401});const {id}=await params;const r=await query("delete from artifacts a using projects p where a.project_id=p.id and a.id=$1 and p.user_id=$2 returning a.id",[id,user.id]);if(!r.rowCount)return NextResponse.json({error:"Artifact not found"},{status:404});return NextResponse.json({success:true});}catch(e){return NextResponse.json({error:e instanceof Error?e.message:"Delete failed"},{status:500});}}
