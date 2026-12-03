@@ -8,10 +8,11 @@ Next.js App Router starter for a multi-skill AI agency SaaS.
 - OpenAI API key
 
 ## Setup
-1. Install dependencies with `npm install`.
-2. Copy `.env.example` to `.env.local` and fill in the environment variables.
-3. Run the SQL migration in `supabase/migrations/0001_init.sql` in Supabase SQL Editor.
-4. Start locally with `npm run dev`.
+1. Run `npm install`.
+2. Copy `.env.example` to `.env.local` and set credentials.
+3. Run `supabase/migrations/0001_init.sql` in Supabase SQL Editor.
+4. Run `supabase/storage-setup.sql` to configure private storage.
+5. Start with `npm run dev`.
 
 ## Environment variables
 See `.env.example`. Never commit `.env.local` or production secrets.
@@ -20,4 +21,4 @@ See `.env.example`. Never commit `.env.local` or production secrets.
 `npm run build`
 
 ## Deploy
-Import this repository into Vercel and configure the environment variables there.
+Import this repository into Vercel and configure the environment variables.
